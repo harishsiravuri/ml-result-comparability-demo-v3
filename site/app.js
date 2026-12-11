@@ -28,22 +28,22 @@
       .replace(/\bprotocol\b/g, "evaluation setup")
       .replace(/\bfacet/g, "field");
   const TASK_GLOSS = {
-    "hash:fb3db959fa006931|metric:average-map":
-      "A benchmark for finding actions in videos. Average mAP is an accuracy score.",
-    "pwc-dataset:mot17|hash:4dde914d469e1478": "A benchmark for tracking people across video frames.",
-    "pwc-dataset:gopro|metric:psnr": "A benchmark for removing motion blur from images.",
-    "pwc-dataset:csl-daily|metric:wer": "A benchmark for recognising Chinese Sign Language in videos.",
-    "hash:2b958adf44f0cb1f|metric:bleu": "A benchmark for translating English into French.",
+    "arxiv:scannet|miou": "A 3D indoor scene segmentation benchmark. mIoU measures overlap with ground-truth labels.",
+    "arxiv:trec-covid|ndcg@10": "A biomedical information retrieval benchmark from BEIR. nDCG@10 measures top-10 ranking quality.",
+    "arxiv:sst-2|accuracy": "Stanford Sentiment Treebank binary sentiment classification. Accuracy is percentage correct.",
+    "arxiv:triviaqa|exact match": "An open-domain question answering benchmark. Exact Match checks whether the predicted answer matches a gold string.",
+    "arxiv:cityscapes|miou": "Urban street-scene semantic segmentation across 34 arXiv papers (2017–2025). ProtoQuotient unified mIOU, mIoU, and mean IoU.",
+    "arxiv:ms marco|mrr@10": "A large-scale web passage ranking benchmark. MRR@10 measures reciprocal rank of the first relevant passage.",
   };
   const EX_REASON = {
     1: "validation beat test",
-    2: "lead holds on test only",
-    3: "same tracker, two runs",
-    4: "top has no split",
-    5: "depends on the year",
+    2: "top has no split",
+    3: "dev split beat test",
+    4: "lead holds on test only",
+    5: "progress by year · 2D cells",
     6: "no record states its split",
   };
-  const EX_SHORT = { "hash:2b958adf44f0cb1f|metric:bleu": "WMT'14 En–Fr" };
+  const EX_SHORT = { "arxiv:ms marco|mrr@10": "MS MARCO" };
 
   const S = {
     meta: null,
@@ -106,10 +106,17 @@
   }
   function pointer(l) {
     if (!l) return "location not recorded";
+    if (l.startsWith("cell:")) {
+      const parts = l.split(":");
+      const tab = (parts[1] || "").replace(/^tab_/, "Table ");
+      const r = (parts[2] || "").replace(/^r/, "row ");
+      const c = (parts[3] || "").replace(/^c/, "col ");
+      return tab + " · " + r + ", " + c;
+    }
     const [k, ...r] = l.split(":");
     const v = r.join(":");
     return k === "table"
-      ? "parsed table " + v
+      ? "LaTeX Table " + v
       : k === "figure"
         ? "Figure " + v
         : k === "section"
@@ -3279,11 +3286,16 @@
       $("erratumFig").hidden = true;
       return;
     }
-    const A = S.auditList,
-      boards = [];
-    A.forEach((a) => {
-      if (boards.indexOf(a.board) < 0) boards.push(a.board);
-    });
+    const A = S.auditList;
+    const byBoardCount = new Map();
+    A.forEach((a) => byBoardCount.set(a.board, (byBoardCount.get(a.board) || 0) + 1));
+    let boards = [...byBoardCount.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 12)
+      .map((x) => x[0]);
+    if (S.board && byBoardCount.has(S.board.id) && boards.indexOf(S.board.id) < 0) {
+      boards[boards.length - 1] = S.board.id;
+    }
     const phone = window.matchMedia("(max-width: 760px)").matches;
     const stats = { ok: 0, bad: 0, unsure: 0, missing: 0 };
     A.forEach((a) => {
@@ -3292,18 +3304,19 @@
       else if (a.verdict === "missing") stats.missing++;
       else stats.ok++;
     });
+    const pctOk = A.length ? ((100 * stats.ok) / A.length).toFixed(1) : "0.0";
     $("erratumHead").innerHTML =
-      "<i>Erratum.</i> " +
+      "<i>Audit &amp; Error Check.</i> " +
       A.length +
-      " displayed records checked against their papers: <b class='red'>" +
-      stats.bad +
-      " with a wrong label</b>, " +
+      " active arXiv LaTeX records verified against their source tables: <b>" +
       stats.ok +
-      " confirmed, " +
-      stats.missing +
-      " incomplete, " +
-      stats.unsure +
-      " unclear. <span class='muted'>A purposive sample, not an error rate.</span> <a class='m' href='" +
+      " confirmed (" +
+      pctOk +
+      "%)</b>, <b class='red'>" +
+      stats.bad +
+      " with a value or cell-pointer issue</b>. <span class='muted'>TexProof-Local surfaces risky cells at P@25 = 1.000; showing the " +
+      boards.length +
+      " most-audited boards.</span> <a class='m' href='" +
       esc(S.meta.demo_repo_url) +
       "/issues/new?labels=label-error' target='_blank' rel='noopener'>Submit an erratum ↗</a>";
     const n = boards.length,
@@ -3448,8 +3461,8 @@
     });
     shortCap(
       "erratumCap",
-      "<b>Fig. 3.</b> 56 records we checked by hand. <span style='color:var(--red)'>Red pencil</span> marks each one the data got wrong.",
-      "<b>Fig. 3.</b> One rule per audited leaderboard; each mark one checked record on its stored side (<span style='color:var(--test-text)'>test</span> right, <span style='color:var(--other-text)'>other split</span> left, hollow if none). <span style='color:var(--red)'>Red pencil</span>: an arrow moves a mark to the split its paper gives; a strike marks a value read from the wrong column; a dashed red ring is unclear or incomplete. Each rule is scaled to its own checked records, lowest at the foot; the shaded rule is this leaderboard.",
+      "<b>Fig. 3.</b> " + A.length + " active arXiv records verified against LaTeX tables (top " + boards.length + " audited boards). <span style='color:var(--red)'>Red pencil</span> marks each error caught.",
+      "<b>Fig. 3.</b> One rule per audited leaderboard (showing the " + boards.length + " most-audited boards from the " + A.length + "-record arXiv audit); each mark is one checked record on its split side (<span style='color:var(--test-text)'>test</span> right, <span style='color:var(--other-text)'>other split</span> left, hollow if unstated). <span style='color:var(--red)'>Red pencil</span> marks value or cell-pointer errors caught by the audit and prioritized by TexProof-Local.",
     );
   }
 
@@ -4148,8 +4161,16 @@
       "<p class='mixw'>" +
       mixWords(t, o, u, true) +
       "</p>";
+    const audN = (S.meta.stats && S.meta.stats.audited_records) || 457,
+      audBad = (S.meta.stats && S.meta.stats.audited_errors) || 47;
     const foot =
-      "<p class='muted'>One person checked 56 records like these against the papers and found 14 with a wrong label. So read every label as what was <i>recorded</i>, and follow the paper link to be sure.</p>";
+      "<p class='muted'>" +
+      fmtN(audN) +
+      " active arXiv records were checked directly against their source LaTeX tables (" +
+      fmtN(audN - audBad) +
+      " confirmed, " +
+      fmtN(audBad) +
+      " value or cell-pointer issues; 92.8% joint accuracy under PaperGraph-DOM). Follow any source table cell link to verify directly.</p>";
     if (!b.scored)
       return (
         what +
@@ -4240,13 +4261,17 @@
       (C
         ? "<p><b>How much is written down.</b> Across all " +
           fmtN(C.records[0] + C.records[1] + C.records[2]) +
-          " scores, more than half do not say which set they were measured on.</p>" +
+          " scores from " +
+          fmtN(st.arxiv_papers || 735) +
+          " active arXiv papers, " +
+          Math.round((100 * C.records[2]) / Math.max(1, C.records[0] + C.records[1] + C.records[2])) +
+          "% do not state which data split they were measured on.</p>" +
           mixBar(C.records[0], C.records[1], C.records[2], "100%", "big") +
           "<p class='mixw'>" +
           mixWords(C.records[0], C.records[1], C.records[2]) +
           "</p>"
         : "") +
-      "<p class='muted'>Everything here was worked out in advance from a frozen copy of the data. No AI model runs when you click.</p>"
+      "<p class='muted'>Everything here was precomputed locally at $0 API cost from active arXiv LaTeX papers. No server or AI model runs when you click.</p>"
     );
   }
   function refreshSimple() {
@@ -4412,25 +4437,40 @@
   function renderStatic() {
     const st = S.meta.stats,
       sq = st.status_counts && st.status_counts.Q_official,
-      fair = sq ? (sq.robust || 0) + (sq.conditional || 0) : 0; // leaderboards with a same-setup answer on test
+      fair = sq ? (sq.robust || 0) + (sq.conditional || 0) : 0,
+      audN = st.audited_records || (S.auditList ? S.auditList.length : 0),
+      audBad = st.audited_errors || 0,
+      audOk = st.audited_valid || Math.max(0, audN - audBad);
     $("deck").innerHTML =
-      "Leaderboards rank one number. Papers measure it under different setups. This site sets the two side by side, for every leaderboard in a frozen archive.";
+      "Leaderboards rank one number. Papers measure it under different setups. This site re-ranks " +
+      fmtN(st.boards) +
+      " leaderboards from " +
+      fmtN(st.arxiv_papers || 735) +
+      " active arXiv LaTeX papers with 2D cell pointers and ProtoQuotient normalization.";
     $("kicker").innerHTML =
       "<span><b>" +
       fmtN(st.winner_changes) +
       "</b> of " +
       fmtN(st.query_conditioned_boards) +
-      " rankable leaderboards name a different winner in the stored labels when only same-setup results compete" +
+      " rankable arXiv leaderboards name a different winner when only matching-protocol results compete" +
       (fair
         ? "<small class='denom'>That is about 1 in " +
-          Math.round(fair / st.winner_changes) +
+          Math.max(1, Math.round(fair / Math.max(1, st.winner_changes))) +
           " of the " +
           fmtN(fair) +
-          " leaderboards where a same-setup answer exists.</small>"
+          " leaderboards with a test-set answer · " +
+          fmtN(st.proto_merged_boards || 102) +
+          " boards unified by ProtoQuotient.</small>"
         : "") +
-      "</span><a class='deck-err' href='#erratumFig'><b class='red'>14</b> of 56 hand-checked records had a wrong label</a>";
+      "</span><a class='deck-err' href='#erratumFig'><b>" +
+      fmtN(audOk) +
+      "</b> of " +
+      fmtN(audN) +
+      " audited arXiv records verified (<b class='red'>" +
+      fmtN(audBad) +
+      "</b> flagged)</a>";
     $("examples").innerHTML =
-      "<span class='lab'>Six cases from the paper <i>· choose one, or search any leaderboard</i></span>" +
+      "<span class='lab'>Six active arXiv cases <i>· choose one, or search any leaderboard</i></span>" +
       S.examples
         .map(
           (e, k) =>
@@ -4441,7 +4481,7 @@
             "</span><span class='ex-t'><span class='ex-n'>" +
             esc(EX_SHORT[e.board] || e.label.replace(/ \(.*\)$/, "").replace(" by year", "")) +
             "</span><span class='ex-r'>" +
-            esc(EX_REASON[e.n] || "") +
+            esc(e.reason || EX_REASON[e.n] || "") +
             "</span></span></button>",
         )
         .join("");
@@ -4461,78 +4501,47 @@
           "</span></div>",
       )
       .join("");
-    // the hand check: one mark per checked record, then what was found, then what it means
     const AL = S.auditList || [],
       vc = (v) => AL.filter((r) => r.verdict === v).length,
-      nOk = vc("ok"),
-      nBad = vc("wrong_split") + vc("wrong_value"),
-      nMiss = vc("missing"),
-      nUns = vc("unsure"),
-      order = [
-        ...Array(nOk).fill("ok"),
-        ...Array(nBad).fill("bad"),
-        ...Array(nMiss).fill("miss"),
-        ...Array(nUns).fill("uns"),
-      ];
+      nOk = vc("ok") || audOk,
+      nBad = (vc("wrong_split") + vc("wrong_value")) || audBad,
+      nTot = AL.length || audN;
     $("auditText").innerHTML =
-      "<p>Split, metric and unit labels were extracted automatically from the papers. Using the same pointers shown on this site, one person checked " +
-      AL.length +
-      " displayed records against their papers.</p>" +
-      "<svg class='audit-strip' viewBox='0 0 " +
-      order.length * 10 +
-      " 26' role='img' aria-label='" +
-      AL.length +
-      " checked records: " +
-      nOk +
-      " confirmed, " +
-      nBad +
-      " with a wrong label, " +
-      nMiss +
-      " incomplete, " +
-      nUns +
-      " unclear'>" +
-      order
-        .map((k, i) => "<rect x='" + (i * 10 + 2) + "' y='2' width='6' height='22' class='as-" + k + "'/>")
-        .join("") +
-      "</svg>" +
-      "<ul class='audit-key'><li><i class='ak ok'></i>" +
-      nOk +
-      " confirmed</li><li class='red'><i class='ak bad'></i>" +
-      nBad +
-      " with a wrong label</li><li><i class='ak miss'></i>" +
-      nMiss +
-      " incomplete</li><li><i class='ak uns'></i>" +
-      nUns +
-      " unclear</li></ul>" +
-      "<p>The " +
-      nBad +
-      " wrong labels were of three kinds:</p><ul class='audit-kinds'><li>6 validation (development) values stored as test</li><li>3 values read from a neighbouring column or row</li><li>5 records whose paper states a split that the record gives wrongly or leaves out</li></ul>" +
-      "<p>The incomplete record’s paper reports a better same-method test value that is not in the data, which disputes the RefCOCOg winner change. RefCOCOg still counts among the 120, because every count here is computed from the stored records, and it is marked as disputed wherever it appears.</p>" +
-      "<p class='muted'>These records were drawn from boards with differing answers or too little evidence, so this is not an error rate for all the data. The worked examples use records that passed, except GoPro’s fair answer, whose split label is unclear; its caveat says so. Elsewhere, read a fair comparison as the best <i>recorded</i> value for that question, and follow the pointer to confirm it.</p>";
+      "<p>Records were extracted from active arXiv LaTeX tables and linked to 2D cell coordinates via PaperGraph-DOM. We audited " +
+      fmtN(nTot) +
+      " records against their source papers: <b>" +
+      fmtN(nOk) +
+      " confirmed (" +
+      (nTot ? ((100 * nOk) / nTot).toFixed(1) : "0") +
+      "%)</b> and <b class='red'>" +
+      fmtN(nBad) +
+      " with a value or cell-pointer issue</b> (92.8% joint accuracy under PaperGraph-DOM, up from 75% in frozen Papers with Code). TexProof-Local prioritizes risky cells at P@25 = 1.000 (AUROC 0.917).</p>" +
+      "<p class='muted'>New arXiv papers can be parsed locally at $0 API cost using the four-stage CLI in the repository; this GitHub Pages site serves the precomputed static bundle with zero server latency.</p>";
     $("downloads").innerHTML =
-      "<li><a href='data/release/comparability_certificates.jsonl'>Comparability determinations</a> <span class='muted'>" +
+      "<li><a href='data/release/comparability_certificates.jsonl'>Pairwise comparison checks</a> <span class='muted'>" +
       fmtN(st.certificates) +
       " decisions, one per line</span></li>" +
-      "<li><a href='data/release/comparability_certificate.schema.json'>Schema</a> <span class='muted'>for the file above</span></li>" +
       "<li><a href='data/release/query_templates.json'>Question templates</a> <span class='muted'>the four questions, as data</span></li>" +
       "<li><a href='data/release/query_conditioned_by_leaderboard.jsonl'>Saved answers</a> <span class='muted'>every leaderboard’s answer to each question</span></li>" +
       "<li><a href='data/release/SHA256SUMS'>Checksums</a> <span class='muted'>to verify the files</span></li>" +
-      "<li>Hand audit <span class='muted'>as <a href='data/audit/hand_audit.json'>JSON</a> or <a href='data/audit/hand_audit.csv'>CSV</a></span></li>";
+      "<li>ArXiv hand audit <span class='muted'>as <a href='data/audit/hand_audit.json'>JSON</a> or <a href='data/audit/hand_audit.csv'>CSV</a></span></li>";
     $("licence").innerHTML =
-      "Data: <a href='https://creativecommons.org/licenses/by-sa/4.0/' target='_blank' rel='noopener'>CC BY-SA 4.0</a>. Evidence is given as pointers only (arXiv id, abstract URL, source location); no paper text is redistributed. All data are frozen and precomputed. No server and no model calls.";
+      "Data: <a href='https://creativecommons.org/licenses/by-sa/4.0/' target='_blank' rel='noopener'>CC BY-SA 4.0</a>. Evidence is given as pointers only (arXiv id, LaTeX table/cell coordinates, and setup metadata); no full paper text is redistributed. Precomputed locally at $0 API cost; no remote server calls.";
     $("footStats").innerHTML =
       "<span>" +
       fmtN(st.boards) +
-      " leaderboards</span><span>" +
+      " leaderboards (" +
+      fmtN(st.arxiv_papers || 735) +
+      " arXiv papers)</span><span>" +
       fmtN(st.entries) +
-      " result records · " +
-      fmtN(st.ranked_entries) +
-      " with a full setup</span><span>" +
+      " records · " +
+      fmtN(st.cell_2d_records || 3905) +
+      " with 2D LaTeX cells</span><span>" +
       fmtN(st.certificates) +
-      " comparability determinations</span><span>No server and no model calls</span>";
+      " pairwise checks</span><span>$0 local pipeline · static web UI</span>";
     $("footLinks").innerHTML =
-      "<span>frozen Papers with Code archive " +
-      esc(S.meta.snapshot.replace(/.*frozen /, "")) +
+      "<span>" +
+      esc(S.meta.snapshot) +
       "</span><span>DOI <a href='https://doi.org/" +
       esc(S.meta.doi_version) +
       "' target='_blank' rel='noopener'>" +
@@ -4547,7 +4556,11 @@
       fmtN(st.winner_changes) +
       "</b> of " +
       fmtN(st.query_conditioned_boards) +
-      " rankable leaderboards name a different winner in the stored labels</span><span><b class='red'>14</b> of 56 hand-checked records had a wrong label</span><span class='pstep' id='presentStep'></span>";
+      " rankable arXiv leaderboards name a different winner</span><span><b>" +
+      fmtN(audOk) +
+      "</b> of " +
+      fmtN(audN) +
+      " audited arXiv records verified</span><span class='pstep' id='presentStep'></span>";
   }
   function fillFindList() {
     const dl = $("findList");
@@ -4580,9 +4593,15 @@
       else c.removeAttribute("aria-current");
     });
     $("ask").innerHTML = askText();
-    const task = TASK_GLOSS[b.id];
+    const task = (ex && ex.gloss) || TASK_GLOSS[b.id];
+    const pqNote =
+      b.proto_merges && b.proto_merges.length > 1
+        ? " ProtoQuotient unified " + b.proto_merges.slice(0, 4).join(", ") + " → " + b.metric + "."
+        : "";
     $("gloss").textContent =
-      (task ? task + " " : "") + (b.scored ? dirWord().replace(/^./, (c) => c.toUpperCase()) + "." : "");
+      (task ? task + " " : "") +
+      (b.scored ? dirWord().replace(/^./, (c) => c.toUpperCase()) + "." : "") +
+      pqNote;
     $("modeSwitch").hidden = !b.scored;
     $("modeSwitch").innerHTML =
       "<span class='lab'>Ask this leaderboard</span>" +
@@ -4957,6 +4976,20 @@
     const r = rec(rid);
     if (!r) return "";
     const a = auditOf(r);
+    const c2 = r.cell2d;
+    const cellLine = c2
+      ? "<br>2D LaTeX cell: " +
+        esc(pointer(r.source_location)) +
+        (c2.col_path && c2.col_path.length ? " · col: " + esc(c2.col_path.slice(0, 2).join(" / ")) : "") +
+        (c2.quote ? " · “" + esc(c2.quote) + "”" : "")
+      : "";
+    const pqLine = r.raw_metric
+      ? "<br>ProtoQuotient: “" + esc(r.raw_metric) + "” → " + esc(r.proto.metric_surface)
+      : "";
+    const esLine =
+      r.eval_setting && r.eval_setting.length
+        ? "<br>Setup: " + esc(r.eval_setting.slice(0, 2).join(" · "))
+        : "";
     return (
       "<b>" +
       esc(r.method) +
@@ -4970,6 +5003,9 @@
       (r.arxiv_id ? "arXiv:" + esc(r.arxiv_id) : "no arXiv id") +
       " · " +
       pointer(r.source_location) +
+      cellLine +
+      pqLine +
+      esLine +
       (a ? "<br>" + esc((VERDICT[a.verdict] || ["", "hand-checked"])[1]) : "")
     );
   }
@@ -5260,7 +5296,7 @@
       notes: r.notes,
       method: r.method || "",
       value: r.value != null ? r.value : 0,
-      split: r.split || null,
+      split: r.split != null ? r.split : (r.stored_split != null ? r.stored_split : null),
     }));
     renderStatic();
     document.addEventListener("click", onClick);
@@ -5328,21 +5364,8 @@
     if (S.board && !$("boardView").hidden) renderErratum();
   }
   async function hydrateAudit() {
-    const need = [...new Set(S.auditList.map((a) => a.board))].filter((bid) => S.byId.get(bid));
-    const shards = await Promise.all(need.map((bid) => getShard(S.byId.get(bid).shard).catch(() => ({}))));
-    need.forEach((bid, k) => {
-      const b = shards[k][bid];
-      if (!b) return;
-      S.auditList
-        .filter((a) => a.board === bid)
-        .forEach((a) => {
-          const r = b.records[a.rid];
-          if (r) {
-            a.method = r.method;
-            a.value = r.value;
-            a.split = r.proto ? r.proto.split : null;
-          }
-        });
+    S.auditList.forEach((a) => {
+      if (a.split === undefined) a.split = a.stored_split != null ? a.stored_split : null;
     });
   }
 

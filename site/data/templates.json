@@ -1,10 +1,10 @@
 {
- "schema_version": "1.0.0",
- "description": "Versioned registry of query-conditioned comparability templates (framework document section 3). Each template maps to the protocol facets records must agree on to share a valid comparison set, plus any restrictions. Status semantics are shared and follow consistent query answering over inconsistent databases.",
+ "schema_version": "2.0.0",
+ "description": "Query-conditioned comparability templates over unified active arXiv LaTeX leaderboards with ProtoQuotient normalization and Scoped-Lattice possible-worlds semantics.",
  "status_semantics": {
-  "robust": "The query answer holds in every valid comparison set (the CQA consistent answer over all repairs).",
-  "conditional": "The query answer holds in some valid comparison sets but not all; it depends on which protocol you condition on.",
-  "insufficient": "No valid comparison set is large enough to answer (the missing-facet mass dominates, or the quantity is untestable on this leaderboard)."
+  "robust": "The query answer holds across every matching-protocol group.",
+  "conditional": "The answer holds in some matching-protocol groups but not all; it depends on which protocol you condition on.",
+  "insufficient": "No matching-protocol group holds two comparable records, so the system abstains rather than guessing."
  },
  "certificate_template_enum": [
   "Q_any",
@@ -16,16 +16,16 @@
  "templates": [
   {
    "name": "Q_any",
-   "question": "Which method reports the best value under any protocol?",
+   "question": "Which method reports the best value under any setup?",
    "must_agree_facets": [],
    "restrictions": [],
-   "answer": "argmax value (the naive leaderboard winner)",
+   "answer": "argmax value (naive leaderboard winner)",
    "substantive": false,
-   "note": "Robust on every leaderboard by construction: with no must-agree facet there is exactly one comparison set, so the naive query can never report uncertainty. This is the failure mode the framing targets, not a finding."
+   "note": "Baseline that ignores splits, metric variants, and units."
   },
   {
    "name": "Q_official",
-   "question": "Which method is best under the official (test) protocol?",
+   "question": "Which method is best on the official test split?",
    "must_agree_facets": [
     "metric_surface",
     "unit"
@@ -37,13 +37,13 @@
      "value": "test"
     }
    ],
-   "answer": "argmax value restricted to the official protocol",
+   "answer": "argmax value within test-split matching-protocol groups",
    "substantive": true,
-   "note": "Records not on the test split are excluded from every valid comparison set."
+   "note": "Validation, training, and split-not-stated records are excluded from test-set groups."
   },
   {
    "name": "Q_trend",
-   "question": "How does the best justified value evolve over publication year?",
+   "question": "How does the best verified value evolve by arXiv submission year?",
    "must_agree_facets": [
     "split",
     "metric_surface",
@@ -55,13 +55,13 @@
      "key": "publication_year"
     }
    ],
-   "answer": "a per-year sequence of argmax winners",
+   "answer": "per-year sequence of same-setup winners",
    "substantive": true,
-   "note": "Publication year is taken from the arXiv identifier prefix, so it is the preprint year."
+   "note": "Publication year comes from the arXiv identifier prefix."
   },
   {
    "name": "Q_threshold",
-   "question": "Does the official champion's lead over the runner-up survive protocol conditioning?",
+   "question": "Does the test leader stay ahead of the runner-up bar across every setup where both appear?",
    "must_agree_facets": [
     "split",
     "metric_surface",
@@ -71,22 +71,22 @@
     {
      "op": "reference_from",
      "template": "Q_official",
-     "detail": "champion M* and threshold tau (the best competitor value) are fixed from the principal Q_official comparison set"
+     "detail": "Reference leader and runner-up bar come from the principal test group."
     },
     {
      "op": "test_over",
-     "detail": "full-protocol groups {split, metric_surface, unit} in which M* is measured against at least one other method"
+     "detail": "All matching-protocol groups where the test leader is measured alongside a peer."
     }
    ],
-   "answer": "whether M* strictly exceeds tau in every full-protocol group that measures it against a peer",
+   "answer": "whether the test leader clears the runner-up bar in every group",
    "substantive": true,
    "derived_from": "Q_official",
-   "note": "The reference threshold and champion come from the official protocol; robustness is tested by whether that champion still clears the threshold under every other protocol in which it is measured against a peer, which is the faithful CQA reading of a margin query and avoids the vacuous case where the runner-up is trivially below the threshold within its own set. A leaderboard is insufficient when no principal official set exists or M* is measured against a peer under only one protocol."
+   "note": "Tests cross-setup robustness without assuming incomparable splits agree."
   }
  ],
  "noise_rule": {
-  "text": "Beyond noise if and only if |v1 - v2| > k * sqrt(sigma1^2 + sigma2^2), with k = 2. Each sigma is the reported dispersion when present, otherwise a calibrated default: 0.71 points on a 0-100 scale for bounded metrics, 0.021 x |v| for unbounded metrics; metrics of unknown range must pass both views.",
-  "source": "paper3.2 src/noise/model.py (preregistered, AMENDMENT A, 2026-06-18)",
-  "applied_to": "the 3,058 census-pair certificates only; leaderboard-pair certificates carry beyond_noise = null"
+  "text": "Beyond noise if |v1 - v2| > 2 * sqrt(sigma1^2 + sigma2^2), using reported dispersion when available or calibrated defaults (0.71 pts on 0-100 bounded metrics, 0.021 * |v| on unbounded metrics).",
+  "source": "Four-stage comparability pipeline (ProtoQuotient + Scoped-Lattice)",
+  "applied_to": "pairwise comparison checks"
  }
 }

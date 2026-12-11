@@ -9,18 +9,18 @@
 <link rel="canonical" href="https://harishsiravuri.github.io/ml-result-comparability-demo-v3/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Leaderboard Check">
-<meta property="og:title" content="Leaderboard Check: 120 of 3,061 leaderboards name a different winner in the stored labels">
-<meta property="og:description" content="Leaderboards rank one number, but papers measure it under different setups. Every leaderboard in a frozen Papers with Code archive, re-ranked with only same-setup results.">
+<meta property="og:title" content="Leaderboard Check: 154 of 2,065 active arXiv leaderboards name a different winner">
+<meta property="og:description" content="Leaderboards rank one number, but papers measure it under different setups. 3,297 leaderboards from 735 active arXiv LaTeX papers, re-ranked with only same-setup results and 2D LaTeX cell pointers.">
 <meta property="og:url" content="https://harishsiravuri.github.io/ml-result-comparability-demo-v3/">
 <meta property="og:image" content="https://harishsiravuri.github.io/ml-result-comparability-demo-v3/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The leaderboard says 34.88, measured on the validation split; the fair comparison on the test split is 32.84. 120 of 3,061 leaderboards name a different winner in the stored labels.">
+<meta property="og:image:alt" content="Leaderboard Check compares the top reported score against the fair same-setup test leader across 735 active arXiv LaTeX papers.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Leaderboard Check: 120 of 3,061 leaderboards name a different winner in the stored labels">
-<meta name="twitter:description" content="Leaderboards rank one number, but papers measure it under different setups. See every leaderboard re-ranked with only same-setup results.">
+<meta name="twitter:title" content="Leaderboard Check: 154 of 2,065 active arXiv leaderboards name a different winner">
+<meta name="twitter:description" content="Leaderboards rank one number, but papers measure it under different setups. See 3,297 active arXiv leaderboards re-ranked with only same-setup results.">
 <meta name="twitter:image" content="https://harishsiravuri.github.io/ml-result-comparability-demo-v3/og.png">
-<meta name="twitter:image:alt" content="The leaderboard says 34.88, measured on the validation split; the fair comparison on the test split is 32.84.">
+<meta name="twitter:image:alt" content="Leaderboard Check compares the top reported score against the fair same-setup test leader across 735 active arXiv LaTeX papers.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121311" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="fonts/stix-two-text-regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -30,7 +30,7 @@
 <link rel="preload" href="fonts/stix-two-text-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/stix-two-text-semibold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="data/templates.json" as="fetch" crossorigin>
-<link rel="preload" href="data/boards/f6.json" as="fetch" crossorigin>
+<link rel="preload" href="data/boards/22.json" as="fetch" crossorigin>
 <style>
 @font-face{font-family:"Paper";src:url(fonts/stix-two-text-regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Paper";src:url(fonts/stix-two-text-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
@@ -102,7 +102,7 @@
         <figure class="fig"><div id="groups" class="ruler-host"></div></figure>
         <div id="boardBody"></div>
 
-        <h2 class="sec-h" id="certHead">§2 What matched, what differed <small>comparability determination</small></h2>
+        <h2 class="sec-h" id="certHead">§2 What matched, what differed <small>pairwise comparison check</small></h2>
         <p class="line" id="certSlots"></p>
         <div id="certBody"></div>
 
@@ -122,10 +122,11 @@
 
     <section id="aboutView" hidden>
       <h2 class="q">About Leaderboard Check</h2>
-      <p class="about-lede">Leaderboards rank one number, but papers measure that number under different setups. This site re-ranks every leaderboard in a frozen Papers with Code archive using only results measured the same way, and shows both answers side by side.</p>
+      <p class="about-lede">Leaderboards rank one number, but papers measure that number under different setups. This site re-ranks 3,297 leaderboards parsed directly from 735 active arXiv LaTeX papers (2014–2025) using a four-stage local pipeline: PaperGraph-DOM 2D table cell parsing, TexProof-Local error-risk auditing, ProtoQuotient zero-regex metric normalization, and Scoped-Lattice possible-worlds answers.</p>
       <p class="about-by">Harish Varma Siravuri (Northern Illinois University), Apoorv Bhatia (Independent Researcher) and Hamed Alhoori (Northern Illinois University)</p>
       <ul class="about-links">
-        <li><a href="https://github.com/harishsiravuri/ml-result-comparability-demo" target="_blank" rel="noopener">Demo source</a></li>
+        <li><a href="https://github.com/harishsiravuri/ml-result-comparability-demo-v3" target="_blank" rel="noopener">Advanced View source</a></li>
+        <li><a href="https://github.com/harishsiravuri/ml-result-comparability-demo" target="_blank" rel="noopener">Classic View source</a></li>
         <li><a href="https://doi.org/10.5281/zenodo.21715276" target="_blank" rel="noopener">Dataset DOI</a></li>
       </ul>
       <h3>The questions</h3>
@@ -134,14 +135,14 @@
       <div id="auditText" class="audit"></div>
       <h3>Words used here</h3>
       <dl class="gloss-list">
-        <dt>Validation and test sets</dt><dd>Validation data guide choices while a method is tuned. Test data are kept back for the final measurement. Each is a data split.</dd>
+        <dt>Validation and test sets</dt><dd>Validation (or dev) data guide choices while a method is tuned. Test data are kept back for the final measurement. Each is a data split.</dd>
         <dt>Fair comparison</dt><dd>The best recorded number among records that share the setup the question needs. A record of unknown setup stands alone, so it cannot win.</dd>
-        <dt>Result record</dt><dd>One value reported for one method, with its paper, split, metric name, unit and source location.</dd>
-        <dt>Evaluation setup</dt><dd>The data split, the metric name as written, and the unit of a result record.</dd>
-        <dt>Valid comparison set</dt><dd>Result records that share split, metric name and unit. This site calls each set a group.</dd>
-        <dt>Comparability determination</dt><dd>One recorded decision about two result records, with its status. Released file and field names keep the older word “certificate”.</dd>
-        <dt>No fair comparison possible</dt><dd>No two extracted records can be compared under the question, so no answer is given. This is an answer, not an error.</dd>
-        <dt>Pointers</dt><dd>“parsed table N” is the position of a table in the parsed paper, counted from 0 in parser order. It may differ from the paper’s own table number.</dd>
+        <dt>Result record</dt><dd>One value reported for one method, with its arXiv paper, split, canonical metric, scale unit, setup conditions, and LaTeX source table cell link.</dd>
+        <dt>Evaluation setup</dt><dd>The data split, the canonical metric normalized by ProtoQuotient (merging spellings like mIOU and mean IoU), scale unit (% vs ratio), and setup conditions.</dd>
+        <dt>Matching-protocol group</dt><dd>Result records that share split, canonical metric, and scale unit. This site calls each equivalence class a group.</dd>
+        <dt>Pairwise comparison check</dt><dd>One recorded decision about two result records, listing which protocol fields match, differ, or are missing. Released JSON files keep the older field name “certificate”.</dd>
+        <dt>No fair comparison possible</dt><dd>No two extracted records share a complete matching setup under the question, so no answer is given. Abstention is an answer, not an error.</dd>
+        <dt>Source table cell links</dt><dd>Records parsed by PaperGraph-DOM carry exact 2D LaTeX coordinates (Table N · row R, col C) with row and column header paths; all other arXiv records link to their source LaTeX table.</dd>
       </dl>
       <h3>Downloads</h3>
       <ul class="dl-list" id="downloads"></ul>
@@ -157,6 +158,6 @@
 <aside class="sheet" id="simple" hidden aria-labelledby="simpleH"><div class="sheet-in"><p class="sheet-top"><span class="sheet-k" id="simpleH"><span class="sheet-kick">In plain words</span><span class="sheet-page" id="simplePage"></span></span><button type="button" class="sheet-x" data-action="simple-close" aria-label="Close the plain-words note" title="Close (Esc)">×</button></p><div id="simpleBody"></div></div></aside>
 <div class="ticket" id="ticket" role="tooltip" hidden></div>
 <div class="deftip" id="defTip" role="tooltip" hidden></div>
-<script src="app.js?v=83"></script>
+<script src="app.js?v=84"></script>
 </body>
 </html>
