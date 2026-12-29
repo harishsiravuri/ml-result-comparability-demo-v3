@@ -42,7 +42,7 @@
   "audited_valid": 410,
   "audited_errors": 47
  },
- "ranked_definition": "a record whose split, canonical metric (ProtoQuotient), and scale unit are observed, placing it in a matching-protocol group",
+ "ranked_definition": "a record whose split, canonical metric (FocalProtoQuotient), and scale unit are observed, placing it in a matching-protocol group",
  "certificate_scope": "top-10 ranked records of every multi-protocol leaderboard",
  "license": "CC-BY-SA 4.0",
  "evidence_policy": "pointers only (arXiv id, LaTeX table/cell coordinates, and source metadata); no full paper text redistributed",

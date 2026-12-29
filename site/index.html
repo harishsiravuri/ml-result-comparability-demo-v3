@@ -122,7 +122,7 @@
 
     <section id="aboutView" hidden>
       <h2 class="q">About Leaderboard Check</h2>
-      <p class="about-lede">Leaderboards rank one number, but papers measure that number under different setups. This site re-ranks 3,297 leaderboards parsed directly from 735 active arXiv LaTeX papers (2014–2025) using a four-stage local pipeline: PaperGraph-DOM 2D table cell parsing, TexProof-Local error-risk auditing, ProtoQuotient zero-regex metric normalization, and Scoped-Lattice possible-worlds answers.</p>
+      <p class="about-lede">Leaderboards rank one number, but papers measure that number under different setups. This site re-ranks 3,297 leaderboards parsed directly from 735 active arXiv LaTeX papers (2014–2025) using a four-stage local pipeline: PaperGraph-DOM 2D table cell parsing, ContraDOM dual-view defect verification, FocalProtoQuotient zero-regex metric normalization, and Scoped-Lattice possible-worlds answers.</p>
       <p class="about-by">Harish Varma Siravuri (Northern Illinois University), Apoorv Bhatia (Independent Researcher) and Hamed Alhoori (Northern Illinois University)</p>
       <ul class="about-links">
         <li><a href="https://github.com/harishsiravuri/ml-result-comparability-demo-v3" target="_blank" rel="noopener">Advanced View source</a></li>
@@ -138,7 +138,7 @@
         <dt>Validation and test sets</dt><dd>Validation (or dev) data guide choices while a method is tuned. Test data are kept back for the final measurement. Each is a data split.</dd>
         <dt>Fair comparison</dt><dd>The best recorded number among records that share the setup the question needs. A record of unknown setup stands alone, so it cannot win.</dd>
         <dt>Result record</dt><dd>One value reported for one method, with its arXiv paper, split, canonical metric, scale unit, setup conditions, and LaTeX source table cell link.</dd>
-        <dt>Evaluation setup</dt><dd>The data split, the canonical metric normalized by ProtoQuotient (merging spellings like mIOU and mean IoU), scale unit (% vs ratio), and setup conditions.</dd>
+        <dt>Evaluation setup</dt><dd>The data split, the canonical metric normalized by FocalProtoQuotient (merging spellings like mIOU and mean IoU), scale unit (% vs ratio), and setup conditions.</dd>
         <dt>Matching-protocol group</dt><dd>Result records that share split, canonical metric, and scale unit. This site calls each equivalence class a group.</dd>
         <dt>Pairwise comparison check</dt><dd>One recorded decision about two result records, listing which protocol fields match, differ, or are missing. Released JSON files keep the older field name “certificate”.</dd>
         <dt>No fair comparison possible</dt><dd>No two extracted records share a complete matching setup under the question, so no answer is given. Abstention is an answer, not an error.</dd>
@@ -158,6 +158,6 @@
 <aside class="sheet" id="simple" hidden aria-labelledby="simpleH"><div class="sheet-in"><p class="sheet-top"><span class="sheet-k" id="simpleH"><span class="sheet-kick">In plain words</span><span class="sheet-page" id="simplePage"></span></span><button type="button" class="sheet-x" data-action="simple-close" aria-label="Close the plain-words note" title="Close (Esc)">×</button></p><div id="simpleBody"></div></div></aside>
 <div class="ticket" id="ticket" role="tooltip" hidden></div>
 <div class="deftip" id="defTip" role="tooltip" hidden></div>
-<script src="app.js?v=84"></script>
+<script src="app.js?v=85"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
  "schema_version": "2.0.0",
- "description": "Query-conditioned comparability templates over unified active arXiv LaTeX leaderboards with ProtoQuotient normalization and Scoped-Lattice possible-worlds semantics.",
+ "description": "Query-conditioned comparability templates over unified active arXiv LaTeX leaderboards with FocalProtoQuotient normalization and Scoped-Lattice possible-worlds semantics.",
  "status_semantics": {
   "robust": "The query answer holds across every matching-protocol group.",
   "conditional": "The answer holds in some matching-protocol groups but not all; it depends on which protocol you condition on.",
@@ -86,7 +86,7 @@
  ],
  "noise_rule": {
   "text": "Beyond noise if |v1 - v2| > 2 * sqrt(sigma1^2 + sigma2^2), using reported dispersion when available or calibrated defaults (0.71 pts on 0-100 bounded metrics, 0.021 * |v| on unbounded metrics).",
-  "source": "Four-stage comparability pipeline (ProtoQuotient + Scoped-Lattice)",
+  "source": "Four-stage comparability pipeline (FocalProtoQuotient + Scoped-Lattice)",
   "applied_to": "pairwise comparison checks"
  }
 }

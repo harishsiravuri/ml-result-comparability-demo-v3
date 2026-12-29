@@ -3,8 +3,8 @@
 Reads verified four-stage dissertation pipeline outputs directly (no LLM calls, no network):
   1. Active arXiv LaTeX corpus: shared/records/canonextract_deepseek_records.jsonl (748 papers, 2014-2025)
   2. PaperGraph-DOM 2D LaTeX cell pointers: ch1_extraction/runs/pgv4_clean_460_27b/out/*.json (114 papers)
-  3. Human audit + TexProof-Local risk metadata: shared/labeling_set/labeled_merged.csv (460 audited records)
-  4. ProtoQuotient zero-regex mappings: shared/e2e_all35_cache/e2e_quotient_hybrid_all35_def.jsonl
+  3. Human audit + ContraDOM risk metadata: shared/labeling_set/labeled_merged.csv (460 audited records)
+  4. FocalProtoQuotient zero-regex mappings: shared/e2e_all35_cache/e2e_quotient_hybrid_all35_def.jsonl
      and ch3_comparability/runs/local_protocol_rag/protoquotient_hybrid_def_27b.jsonl
 
 Writes deterministic static JSON shards into site/data/ for both repos:
@@ -90,7 +90,7 @@ CURATED = [
         reason="lead holds on test only",
         gloss="An open-domain question answering benchmark. Exact Match checks whether the predicted answer matches a gold string.",
         why=None,
-        caveat="ProtoQuotient unified 'EM' and 'Exact match' into one canonical metric. RAG clears the runner-up bar (70.38) on test (71.27), while BERT+DPR and LLaMA-33B sit on dev.",
+        caveat="FocalProtoQuotient unified 'EM' and 'Exact match' into one canonical metric. RAG clears the runner-up bar (70.38) on test (71.27), while BERT+DPR and LLaMA-33B sit on dev.",
         chip=True,
     ),
     dict(
@@ -98,7 +98,7 @@ CURATED = [
         template="Q_trend",
         label="Cityscapes by year",
         reason="progress by year · 2D cells",
-        gloss="Urban street-scene semantic segmentation across 34 arXiv papers (2017–2025). ProtoQuotient unified mIOU, mIoU, and mean IoU.",
+        gloss="Urban street-scene semantic segmentation across 34 arXiv papers (2017–2025). FocalProtoQuotient unified mIOU, mIoU, and mean IoU.",
         why=None,
         caveat="Includes 53 hand-audited arXiv records (0 errors) and deterministic PaperGraph-DOM 2D LaTeX cell pointers. Years reflect arXiv first-submission year.",
         chip=True,
@@ -229,7 +229,7 @@ BOUNDED_KEYS = (
 
 
 def load_protoquotient_maps():
-    """Load verified zero-regex ProtoQuotient phrase mappings from workspace JSONLs."""
+    """Load verified zero-regex FocalProtoQuotient phrase mappings from workspace JSONLs."""
     pq_split = {}
     pq_metric = {}
     for p in (F_PQ1, F_PQ2):
@@ -542,7 +542,7 @@ def make_certificate(lid: str, ds: str, met: str, d: str, a: dict, b: dict) -> d
         else:
             rel = "observed-different"
             incompat.append(f)
-        src = "ProtoQuotient" if (f == "metric_surface" and (a.get("proto_merged") or b.get("proto_merged"))) else "LaTeX table"
+        src = "FocalProtoQuotient" if (f == "metric_surface" and (a.get("proto_merged") or b.get("proto_merged"))) else "LaTeX table"
         per_facet.append({"facet": f, "left": va, "right": vb, "relation": rel, "source": src})
     if incompat:
         status = "incomparable"
@@ -561,9 +561,9 @@ def make_certificate(lid: str, ds: str, met: str, d: str, a: dict, b: dict) -> d
         req = "None; pair sits in the same matching-protocol group."
     norms = []
     if a.get("raw_metric_surface") and a["raw_metric_surface"] != a["proto"]["metric_surface"]:
-        norms.append({"side": "left", "raw": a["raw_metric_surface"], "canonical": a["proto"]["metric_surface"], "method": "ProtoQuotient"})
+        norms.append({"side": "left", "raw": a["raw_metric_surface"], "canonical": a["proto"]["metric_surface"], "method": "FocalProtoQuotient"})
     if b.get("raw_metric_surface") and b["raw_metric_surface"] != b["proto"]["metric_surface"]:
-        norms.append({"side": "right", "raw": b["raw_metric_surface"], "canonical": b["proto"]["metric_surface"], "method": "ProtoQuotient"})
+        norms.append({"side": "right", "raw": b["raw_metric_surface"], "canonical": b["proto"]["metric_surface"], "method": "FocalProtoQuotient"})
     cid = f"{lid}::r{a['rid']}_r{b['rid']}"
     return {
         "certificate_id": cid,
@@ -597,7 +597,7 @@ def make_certificate(lid: str, ds: str, met: str, d: str, a: dict, b: dict) -> d
 
 
 def main():
-    print("Loading ProtoQuotient mappings...")
+    print("Loading FocalProtoQuotient mappings...")
     pq_split, _ = load_protoquotient_maps()
 
     print("Indexing PaperGraph-DOM 2D LaTeX cells (114 unseen arXiv papers)...")
@@ -825,7 +825,7 @@ def main():
                     if not vc_ok:
                         note_parts.append(f"Value mismatch (corrected: {ar.get('corrected_value_if_wrong') or 'n/a'})")
                     if not pc_ok:
-                        note_parts.append("Table cell pointer error flagged by TexProof-Local / PaperGraph-DOM")
+                        note_parts.append("Table cell pointer error flagged by ContraDOM / PaperGraph-DOM")
                     if vc_ok and pc_ok:
                         note_parts.append("Verified value and table cell pointer against arXiv LaTeX source")
                     audit_matched.append(
@@ -1063,7 +1063,7 @@ def main():
         "description": (
             "Human audit of 460 arXiv LaTeX table records against source papers (Harish Varma Siravuri). "
             "Under PaperGraph-DOM 2D cell extraction, joint accuracy reaches 92.8% (up from 75% in frozen Papers with Code), "
-            "and TexProof-Local surfaces risky cells at P@25 = 1.000 (AUROC 0.917)."
+            "and ContraDOM surfaces risky cells at P@25 = 1.000 (AUROC 0.917)."
         ),
         "n_rows": len(audit_matched),
         "n_distinct_records": len(audit_matched),
@@ -1074,7 +1074,7 @@ def main():
     # Templates
     templates = {
         "schema_version": "2.0.0",
-        "description": "Query-conditioned comparability templates over unified active arXiv LaTeX leaderboards with ProtoQuotient normalization and Scoped-Lattice possible-worlds semantics.",
+        "description": "Query-conditioned comparability templates over unified active arXiv LaTeX leaderboards with FocalProtoQuotient normalization and Scoped-Lattice possible-worlds semantics.",
         "status_semantics": {
             "robust": "The query answer holds across every matching-protocol group.",
             "conditional": "The answer holds in some matching-protocol groups but not all; it depends on which protocol you condition on.",
@@ -1125,7 +1125,7 @@ def main():
         ],
         "noise_rule": {
             "text": "Beyond noise if |v1 - v2| > 2 * sqrt(sigma1^2 + sigma2^2), using reported dispersion when available or calibrated defaults (0.71 pts on 0-100 bounded metrics, 0.021 * |v| on unbounded metrics).",
-            "source": "Four-stage comparability pipeline (ProtoQuotient + Scoped-Lattice)",
+            "source": "Four-stage comparability pipeline (FocalProtoQuotient + Scoped-Lattice)",
             "applied_to": "pairwise comparison checks",
         },
     }
@@ -1214,7 +1214,7 @@ def main():
                 "audited_valid": n_aud_ok,
                 "audited_errors": n_aud_bad,
             },
-            "ranked_definition": "a record whose split, canonical metric (ProtoQuotient), and scale unit are observed, placing it in a matching-protocol group",
+            "ranked_definition": "a record whose split, canonical metric (FocalProtoQuotient), and scale unit are observed, placing it in a matching-protocol group",
             "certificate_scope": "top-10 ranked records of every multi-protocol leaderboard",
             "license": "CC-BY-SA 4.0",
             "evidence_policy": "pointers only (arXiv id, LaTeX table/cell coordinates, and source metadata); no full paper text redistributed",

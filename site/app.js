@@ -32,7 +32,7 @@
     "arxiv:trec-covid|ndcg@10": "A biomedical information retrieval benchmark from BEIR. nDCG@10 measures top-10 ranking quality.",
     "arxiv:sst-2|accuracy": "Stanford Sentiment Treebank binary sentiment classification. Accuracy is percentage correct.",
     "arxiv:triviaqa|exact match": "An open-domain question answering benchmark. Exact Match checks whether the predicted answer matches a gold string.",
-    "arxiv:cityscapes|miou": "Urban street-scene semantic segmentation across 34 arXiv papers (2017–2025). ProtoQuotient unified mIOU, mIoU, and mean IoU.",
+    "arxiv:cityscapes|miou": "Urban street-scene semantic segmentation across 34 arXiv papers (2017–2025). FocalProtoQuotient unified mIOU, mIoU, and mean IoU.",
     "arxiv:ms marco|mrr@10": "A large-scale web passage ranking benchmark. MRR@10 measures reciprocal rank of the first relevant passage.",
   };
   const EX_REASON = {
@@ -3314,7 +3314,7 @@
       pctOk +
       "%)</b>, <b class='red'>" +
       stats.bad +
-      " with a value or cell-pointer issue</b>. <span class='muted'>TexProof-Local surfaces risky cells at P@25 = 1.000; showing the " +
+      " with a value or cell-pointer issue</b>. <span class='muted'>ContraDOM flags extraction defects at 0.920–0.953 AUROC (R@20% = 83.3%–94.4%); showing the " +
       boards.length +
       " most-audited boards.</span> <a class='m' href='" +
       esc(S.meta.demo_repo_url) +
@@ -3462,7 +3462,7 @@
     shortCap(
       "erratumCap",
       "<b>Fig. 3.</b> " + A.length + " active arXiv records verified against LaTeX tables (top " + boards.length + " audited boards). <span style='color:var(--red)'>Red pencil</span> marks each error caught.",
-      "<b>Fig. 3.</b> One rule per audited leaderboard (showing the " + boards.length + " most-audited boards from the " + A.length + "-record arXiv audit); each mark is one checked record on its split side (<span style='color:var(--test-text)'>test</span> right, <span style='color:var(--other-text)'>other split</span> left, hollow if unstated). <span style='color:var(--red)'>Red pencil</span> marks value or cell-pointer errors caught by the audit and prioritized by TexProof-Local.",
+      "<b>Fig. 3.</b> One rule per audited leaderboard (showing the " + boards.length + " most-audited boards from the " + A.length + "-record arXiv audit); each mark is one checked record on its split side (<span style='color:var(--test-text)'>test</span> right, <span style='color:var(--other-text)'>other split</span> left, hollow if unstated). <span style='color:var(--red)'>Red pencil</span> marks value or cell-pointer errors caught by the audit and prioritized by ContraDOM.",
     );
   }
 
@@ -4446,7 +4446,7 @@
       fmtN(st.boards) +
       " leaderboards from " +
       fmtN(st.arxiv_papers || 735) +
-      " active arXiv LaTeX papers with 2D cell pointers and ProtoQuotient normalization.";
+      " active arXiv LaTeX papers with 2D cell pointers and FocalProtoQuotient normalization.";
     $("kicker").innerHTML =
       "<span><b>" +
       fmtN(st.winner_changes) +
@@ -4460,7 +4460,7 @@
           fmtN(fair) +
           " leaderboards with a test-set answer · " +
           fmtN(st.proto_merged_boards || 102) +
-          " boards unified by ProtoQuotient.</small>"
+          " boards unified by FocalProtoQuotient.</small>"
         : "") +
       "</span><a class='deck-err' href='#erratumFig'><b>" +
       fmtN(audOk) +
@@ -4515,7 +4515,7 @@
       (nTot ? ((100 * nOk) / nTot).toFixed(1) : "0") +
       "%)</b> and <b class='red'>" +
       fmtN(nBad) +
-      " with a value or cell-pointer issue</b> (92.8% joint accuracy under PaperGraph-DOM, up from 75% in frozen Papers with Code). TexProof-Local prioritizes risky cells at P@25 = 1.000 (AUROC 0.917).</p>" +
+      " with a value or cell-pointer issue</b> (PaperGraph-DOM v4.2-Clean achieves 88.1%–92.9% blind Prolific human precision with 100% 2D cell grounding). ContraDOM flags extraction defects at 0.920–0.953 AUROC (83.3%–94.4% R@20%, 0.052–0.055 ECE).</p>" +
       "<p class='muted'>New arXiv papers can be parsed locally at $0 API cost using the four-stage CLI in the repository; this GitHub Pages site serves the precomputed static bundle with zero server latency.</p>";
     $("downloads").innerHTML =
       "<li><a href='data/release/comparability_certificates.jsonl'>Pairwise comparison checks</a> <span class='muted'>" +
@@ -4596,7 +4596,7 @@
     const task = (ex && ex.gloss) || TASK_GLOSS[b.id];
     const pqNote =
       b.proto_merges && b.proto_merges.length > 1
-        ? " ProtoQuotient unified " + b.proto_merges.slice(0, 4).join(", ") + " → " + b.metric + "."
+        ? " FocalProtoQuotient unified " + b.proto_merges.slice(0, 4).join(", ") + " → " + b.metric + "."
         : "";
     $("gloss").textContent =
       (task ? task + " " : "") +
@@ -4984,7 +4984,7 @@
         (c2.quote ? " · “" + esc(c2.quote) + "”" : "")
       : "";
     const pqLine = r.raw_metric
-      ? "<br>ProtoQuotient: “" + esc(r.raw_metric) + "” → " + esc(r.proto.metric_surface)
+      ? "<br>FocalProtoQuotient: “" + esc(r.raw_metric) + "” → " + esc(r.proto.metric_surface)
       : "";
     const esLine =
       r.eval_setting && r.eval_setting.length

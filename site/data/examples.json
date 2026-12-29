@@ -46,7 +46,7 @@
   "reason": "lead holds on test only",
   "gloss": "An open-domain question answering benchmark. Exact Match checks whether the predicted answer matches a gold string.",
   "why": null,
-  "caveat": "ProtoQuotient unified 'EM' and 'Exact match' into one canonical metric. RAG clears the runner-up bar (70.38) on test (71.27), while BERT+DPR and LLaMA-33B sit on dev.",
+  "caveat": "FocalProtoQuotient unified 'EM' and 'Exact match' into one canonical metric. RAG clears the runner-up bar (70.38) on test (71.27), while BERT+DPR and LLaMA-33B sit on dev.",
   "chip": true,
   "status": "conditional",
   "flip": false
@@ -57,7 +57,7 @@
   "template": "Q_trend",
   "label": "Cityscapes by year",
   "reason": "progress by year · 2D cells",
-  "gloss": "Urban street-scene semantic segmentation across 34 arXiv papers (2017–2025). ProtoQuotient unified mIOU, mIoU, and mean IoU.",
+  "gloss": "Urban street-scene semantic segmentation across 34 arXiv papers (2017–2025). FocalProtoQuotient unified mIOU, mIoU, and mean IoU.",
   "why": null,
   "caveat": "Includes 53 hand-audited arXiv records (0 errors) and deterministic PaperGraph-DOM 2D LaTeX cell pointers. Years reflect arXiv first-submission year.",
   "chip": true,
